@@ -1,32 +1,28 @@
-# Prerequisites
-*.d
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.ipch
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
+# Build output folders
+x64/
+x86/
+Debug/
+Release/
+
+# Compiled objects and precompiled headers
 *.obj
-
-# Precompiled Headers
-*.gch
+*.o
 *.pch
+*.gch
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
+# Build artifacts and logs
+*.pdb
+*.ilk
+*.log
+*.tlog
 
 # Executables
 *.exe
-*.out
-*.app
