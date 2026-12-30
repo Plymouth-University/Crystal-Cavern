@@ -1,5 +1,5 @@
 // Crystal Cavern - main.cpp
-// Draws a triangle with a first-person camera (WASD + mouse look).
+// Loads a blender room 
 
 #include <iostream>
 #include <GL/glew.h>                    // Loads modern OpenGL functions 
@@ -9,10 +9,11 @@
 #include <glm/gtc/type_ptr.hpp>         // value_ptr, to send matrices to shaders
 #include "LoadShaders.h"                // Lab helper that compiles and links shaders
 #include "Camera.h"                     // First person camera class
+#include "Model.h"                      // Loads 3d models with assimp
 using namespace std;
 using namespace glm;
 
-Camera camera(vec3(0.0f, 0.0f, 3.0f));
+Camera camera(vec3(0.0f, 1.7f, 3.0f));
 
 bool mouseFirstEntry = true;    // True until the first mouse movement is seen
 float lastX = 640.0f;           // Previous mouse x position
@@ -126,22 +127,8 @@ int main()
     // Find where the shader's mvpIn uniform lives
     GLint mvpLocation = glGetUniformLocation(program, "mvpIn");
 
-    // Triangle corners (x, y, z)
-    float vertices[] = {
-        -0.5f, -0.5f, 0.0f,
-         0.5f, -0.5f, 0.0f,
-         0.0f,  0.5f, 0.0f
-    };
-
-    // VAO stores the vertex layout; VBO stores the data on the GPU
-    GLuint vao, vbo;
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0);
+    // Load Blender room
+    Model room("assets/models/room/room.obj");
 
     // Model matrix so the triangle stays at the origin
     mat4 model = mat4(1.0f);
@@ -171,17 +158,14 @@ int main()
         glUseProgram(program);
         glUniformMatrix4fv(mvpLocation, 1, GL_FALSE, value_ptr(mvp));
 
-        // Draw the triangle
-        glBindVertexArray(vao);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        // Draw the room
+        room.Draw();
 
         glfwSwapBuffers(window);    // Show the frame
         glfwPollEvents();           // Process input and window events
     }
 
     // Free GPU resources before exiting
-    glDeleteVertexArrays(1, &vao);
-    glDeleteBuffers(1, &vbo);
     glDeleteProgram(program);
 
     glfwTerminate();
