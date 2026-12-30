@@ -43,5 +43,6 @@
     <None Include="shaders\basic.vert">
       <Filter>shaders</Filter>
     </None>
+    <None Include=".gitignore" />
   </ItemGroup>
 </Project>

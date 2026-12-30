@@ -26,3 +26,7 @@ Release/
 
 # Executables
 *.exe
+
+# Allow 3D model files (the VS template ignores *.obj)
+!assets/**/*.obj
+!assets/**/*.mtl
