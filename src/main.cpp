@@ -8,16 +8,12 @@
 #include <glm/gtc/matrix_transform.hpp> // translate, perspective, lookAt
 #include <glm/gtc/type_ptr.hpp>         // value_ptr, to send matrices to shaders
 #include "LoadShaders.h"                // Lab helper that compiles and links shaders
+#include "Camera.h"                     // First person camera class
 using namespace std;
 using namespace glm;
 
-// Camera state 
-vec3 cameraPosition = vec3(0.0f, 0.0f, 3.0f);  // Where the camera is
-vec3 cameraFront = vec3(0.0f, 0.0f, -1.0f); // Direction the camera faces
-vec3 cameraUp = vec3(0.0f, 1.0f, 0.0f);  // World up direction
+Camera camera(vec3(0.0f, 0.0f, 3.0f));
 
-float cameraYaw = -90.0f;       // Left/right rotation in degrees
-float cameraPitch = 0.0f;       // Up/down rotation in degrees
 bool mouseFirstEntry = true;    // True until the first mouse movement is seen
 float lastX = 640.0f;           // Previous mouse x position
 float lastY = 360.0f;           // Previous mouse y position
@@ -48,21 +44,8 @@ void mouse_callback(GLFWwindow* window, double xpos, double ypos)
     lastX = (float)xpos;
     lastY = (float)ypos;
 
-    // Scale the movement by the sensitivity
-    const float sensitivity = 0.1f;
-    cameraYaw += xOffset * sensitivity;
-    cameraPitch += yOffset * sensitivity;
-
-    // Stop the camera flipping over when looking straight up or down
-    if (cameraPitch > 89.0f)  cameraPitch = 89.0f;
-    if (cameraPitch < -89.0f) cameraPitch = -89.0f;
-
-    // Convert yaw and pitch angles into a direction vector
-    vec3 direction;
-    direction.x = cos(radians(cameraYaw)) * cos(radians(cameraPitch));
-    direction.y = sin(radians(cameraPitch));
-    direction.z = sin(radians(cameraYaw)) * cos(radians(cameraPitch));
-    cameraFront = normalize(direction);
+    // Pass the movement to the camera, which handles sensitivity and angle limits
+    camera.Rotate(xOffset, yOffset);
 }
 
 // Handles keyboard input every frame
@@ -72,14 +55,10 @@ void ProcessUserInput(GLFWwindow* window)
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 
-    // Move speed is scaled by deltaTime so it is the same on any frame rate
-    const float speed = 2.0f * deltaTime;
-    vec3 right = normalize(cross(cameraFront, cameraUp)); // Sideways direction
-
-    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) cameraPosition += speed * cameraFront;
-    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) cameraPosition -= speed * cameraFront;
-    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) cameraPosition -= right * speed;
-    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) cameraPosition += right * speed;
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) camera.Move(CameraMove::Forward, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) camera.Move(CameraMove::Backward, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) camera.Move(CameraMove::Left, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) camera.Move(CameraMove::Right, deltaTime);
 }
 
 int main()
@@ -185,7 +164,7 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         // View matrix: camera position and the point it looks at
-        mat4 view = lookAt(cameraPosition, cameraPosition + cameraFront, cameraUp);
+        mat4 view = camera.GetViewMatrix();
 
         // Combine everything and send it to the shader
         mat4 mvp = projection * view * model;
